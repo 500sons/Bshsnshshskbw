@@ -368,15 +368,15 @@ bool AiPopup::init(EditorContext context) {
     // Chips row: difficulty cycle / snap toggle / online-music toggle.
     {
         float y = 152;
-        Pill diff = makePill(menu, 24 + 85, y, 170, 30, "Difficulty", .42f,
+        auto diff = makePill(menu, 24 + 85, y, 170, 30, "Difficulty", .42f,
             this, menu_selector(AiPopup::onCycleDifficulty),
             kSurfaceHigh, kOutline, kOnSurface);
         m_difficultyLabel = diff.label;
-        Pill snap = makePill(menu, 24 + 170 + 12 + 58, y, 116, 30, "Snap: ON", .42f,
+        auto snap = makePill(menu, 24 + 170 + 12 + 58, y, 116, 30, "Snap: ON", .42f,
             this, menu_selector(AiPopup::onToggleSnap),
             kSurfaceHigh, kOutline, kOnSurface);
         m_snapLabel = snap.label;
-        Pill web = makePill(menu, 24 + 170 + 12 + 116 + 12 + 86, y, 172, 30, "Online music: OFF", .4f,
+        auto web = makePill(menu, 24 + 170 + 12 + 116 + 12 + 86, y, 172, 30, "Online music: OFF", .4f,
             this, menu_selector(AiPopup::onToggleWeb),
             kSurfaceHigh, kOutline, kOnSurface);
         m_webLabel = web.label;
@@ -535,7 +535,7 @@ void AiPopup::sendRequest(std::string const& model) {
     req.header("Authorization", std::string("Bearer ") + ai_editor_secret::kApiKey);
     req.header("Content-Type", "application/json");
     req.bodyJSON(body);
-    req.timeout(std::chrono::seconds(300));
+    req.timeout(asp::Duration::fromSecs(300));
     m_http.spawn(req.post(ai_editor_secret::kApiUrl),
         [this](geode::utils::web::WebResponse res) { this->onHttpResponse(std::move(res)); });
 }

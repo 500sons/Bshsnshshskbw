@@ -21,6 +21,7 @@ struct EditorContext {
     int selectionCount = 0;
     int songID = 0;
     int audioTrack = 0;
+    std::string songIDs;
     float defaultStartX = 450.f;
 };
 
