@@ -34,21 +34,21 @@ public:
     static AiPopup* create(EditorContext context);
 
 protected:
-    bool init(EditorContext context) override;
+    bool init(EditorContext context);
     void onClose(cocos2d::CCObject* sender) override;
 
 private:
     struct Pill {
         cocos2d::extension::CCScale9Sprite* bg = nullptr;
         cocos2d::CCLabelBMFont* label = nullptr;
-        cocos2d::CCMenuItemSpriteExtra* btn = nullptr;
+        CCMenuItemSpriteExtra* btn = nullptr;
     };
 
     static constexpr float W = 540.f;
     static constexpr float H = 360.f;
 
     EditorContext m_ctx;
-    AiMode m_mode = AiMode::Layout;
+    ai_editor::AiMode m_mode = ai_editor::AiMode::Layout;
     int m_difficulty = 1;
     bool m_snap = true;
     bool m_webSearch = false;
@@ -62,16 +62,16 @@ private:
     ai_editor::AiRequestData m_req;
     std::vector<ai_editor::AiObject> m_pending;
 
-    geode::async::TaskHolder<geode::web::WebResponse> m_http;
+    geode::async::TaskHolder<geode::utils::web::WebResponse> m_http;
 
-    TextInput* m_prompt = nullptr;
-    TextInput* m_startXInput = nullptr;
-    TextInput* m_bpmInput = nullptr;
-    TextInput* m_durInput = nullptr;
-    SimpleTextArea* m_status = nullptr;
-    CCLabelBMFont* m_difficultyLabel = nullptr;
-    CCLabelBMFont* m_snapLabel = nullptr;
-    CCLabelBMFont* m_webLabel = nullptr;
+    geode::TextInput* m_prompt = nullptr;
+    geode::TextInput* m_startXInput = nullptr;
+    geode::TextInput* m_bpmInput = nullptr;
+    geode::TextInput* m_durInput = nullptr;
+    geode::SimpleTextArea* m_status = nullptr;
+    cocos2d::CCLabelBMFont* m_difficultyLabel = nullptr;
+    cocos2d::CCLabelBMFont* m_snapLabel = nullptr;
+    cocos2d::CCLabelBMFont* m_webLabel = nullptr;
 
     std::vector<Pill> m_tabs;
     Pill m_genPill;
@@ -91,7 +91,7 @@ private:
 
     // network flow
     void sendRequest(std::string const& model);
-    void onHttpResponse(geode::web::WebResponse res);
+    void onHttpResponse(geode::utils::web::WebResponse res);
     void handleAiFailure(std::string const& error);
 
     // ui refresh

@@ -323,16 +323,16 @@ bool AiPopup::init(EditorContext context) {
         auto bg = roundedRect(fw, fh, kSurfaceContainer, kOutline);
         bg->setPosition({cx, cy});
         m_mainLayer->addChild(bg, 1);
-        m_prompt = TextInput::createMultiline(
+        m_prompt = geode::TextInput::createMultiline(
             {fw - 18, fh - 12}, modePlaceholder(m_mode), "chatFont.fnt");
         m_prompt->hideBG();
-        m_prompt->setCommonFilter(CommonFilter::Text);
+        m_prompt->setCommonFilter(geode::CommonFilter::Text);
         m_prompt->setMaxCharCount(800);
         m_prompt->setFontScale(.55f);
         m_prompt->setPlaceholderScale(.55f);
         m_prompt->setTextColor(rgba(226, 232, 240));
         m_prompt->setPlaceholderColor(rgba(150, 155, 165));
-        m_prompt->setAlignment(Label::Alignment::Left);
+        m_prompt->setAlignment(geode::Label::Alignment::Left);
         m_prompt->setString(mod->getSavedValue<std::string>("last-prompt", ""));
         m_prompt->setPosition({cx, cy});
         m_mainLayer->addChild(m_prompt, 2);
@@ -348,9 +348,9 @@ bool AiPopup::init(EditorContext context) {
         auto bg = roundedRect(w, 30, kSurfaceContainer, kOutline);
         bg->setPosition({cx, 184});
         m_mainLayer->addChild(bg, 1);
-        auto ti = TextInput::create({w - 14, 24}, "", "bigFont.fnt");
+        auto ti = geode::TextInput::create({w - 14, 24}, "", "bigFont.fnt");
         ti->hideBG();
-        ti->setCommonFilter(CommonFilter::Uint);
+        ti->setCommonFilter(geode::CommonFilter::Uint);
         ti->setMaxCharCount(7);
         ti->setFontScale(.55f);
         ti->setString(value);
@@ -383,7 +383,7 @@ bool AiPopup::init(EditorContext context) {
     }
 
     // Status text.
-    m_status = SimpleTextArea::create(modeHint(m_mode), "chatFont.fnt", .4f, W - 48);
+    m_status = geode::SimpleTextArea::create(modeHint(m_mode), "chatFont.fnt", .4f, W - 48);
     m_status->setMaxLines(3);
     m_status->setColor(kOnVariant);
     m_status->setAnchorPoint({0.f, 1.f});
@@ -531,13 +531,13 @@ void AiPopup::onGenerate(CCObject* sender) {
 void AiPopup::sendRequest(std::string const& model) {
     m_currentModel = model;
     auto body = buildRequestBody(model, m_req);
-    auto req = web::WebRequest();
+    auto req = geode::utils::web::WebRequest();
     req.header("Authorization", std::string("Bearer ") + ai_editor_secret::kApiKey);
     req.header("Content-Type", "application/json");
     req.bodyJSON(body);
     req.timeout(std::chrono::seconds(300));
     m_http.spawn(req.post(ai_editor_secret::kApiUrl),
-        [this](web::WebResponse res) { this->onHttpResponse(std::move(res)); });
+        [this](geode::utils::web::WebResponse res) { this->onHttpResponse(std::move(res)); });
 }
 
 void AiPopup::handleAiFailure(std::string const& error) {
@@ -570,7 +570,7 @@ void AiPopup::handleAiFailure(std::string const& error) {
         "\nПопробуй другой prompt или вкладку Layout/Music (там есть Auto).", true);
 }
 
-void AiPopup::onHttpResponse(web::WebResponse res) {
+void AiPopup::onHttpResponse(geode::utils::web::WebResponse res) {
     if (!res.ok()) {
         int code = res.code();
         std::string raw = res.string().unwrapOr("");
@@ -635,7 +635,7 @@ void AiPopup::onHttpResponse(web::WebResponse res) {
     refreshApply();
     Notification::create(
         "AI Editor: ready " + std::to_string(valid.size()) + " objects",
-        NotificationIcon::Success)->show();
+        geode::NotificationIcon::Success)->show();
 }
 
 void AiPopup::onAuto(CCObject* sender) {
@@ -730,7 +730,7 @@ void AiPopup::onApply(CCObject* sender) {
         (droppedUnknown > 0
             ? " (" + std::to_string(droppedUnknown) + " unknown IDs dropped)"
             : "");
-    Notification::create(msg, NotificationIcon::Success)->show();
+    Notification::create(msg, geode::NotificationIcon::Success)->show();
     m_pending.clear();
     refreshApply();
     this->onClose(nullptr);
